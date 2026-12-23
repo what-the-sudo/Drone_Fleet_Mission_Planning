@@ -1,5 +1,5 @@
 "use strict";
-const API_BASE = "http://127.0.0.1:8001";
+const API_BASE = "https://drone-fleet-mission-planning.onrender.com/";
 const $ = id => document.getElementById(id);
 const ctx = $("grid").getContext("2d");
 
