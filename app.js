@@ -1,4 +1,4 @@
-"use strict";
+﻿"use strict";
 const API_BASE = "https://drone-fleet-mission-planning.onrender.com/";
 const $ = id => document.getElementById(id);
 const ctx = $("grid").getContext("2d");
@@ -1113,7 +1113,7 @@ function select(i) {
         .sort(
             (a, b) =>
                 b.blocked - a.blocked ||
-                b.p - a.p
+                a.id.localeCompare(b.id)
         )
         .map(j => {
             const d = drones[
@@ -1430,10 +1430,25 @@ $("smart").onclick = () => select(1);
 
 $("preset").onchange = reset;
 
+let planFeedbackTimer;
+
 $("plan").onclick = () => {
-    if (capture()) {
-        replan();
+    const btn = $("plan");
+
+    if (!capture()) {
+        $("audit").innerHTML =
+            '<span class="warn">Invalid baseline state. Rewind or switch to Smart before replanning.</span>';
+        return;
     }
+
+    replan();
+    log("Live mission replanned · " + summary(plans[1]));
+
+    clearTimeout(planFeedbackTimer);
+    btn.textContent = "✓ Re-planned";
+    planFeedbackTimer = setTimeout(() => {
+        btn.innerHTML = "&#8635; &nbsp; Re-plan Live Mission";
+    }, 1500);
 };
 
 $("restart").onclick = reset;
